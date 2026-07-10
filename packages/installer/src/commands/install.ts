@@ -25,6 +25,7 @@ import {
 import { chownForTargetUser } from "../ownership.js";
 import { getOpenReport, type OpenReport } from "./debug.js";
 import { openCodex, quitCodex } from "../alerts.js";
+import { patchGpt56ModelMenuGate } from "../gpt56-model-menu.js";
 
 interface Opts {
   app?: string;
@@ -309,6 +310,10 @@ async function injectLoader(
     }
 
     patchCodexWindowServices(dir, originalMain, step);
+    const modelMenuPatch = patchGpt56ModelMenuGate(dir);
+    step(
+      `${modelMenuPatch.changed ? "Enabled" : "Verified"} GPT-5.6 model menu in ${modelMenuPatch.relativePaths.map((path) => kleur.dim(path)).join(", ")}`,
+    );
   });
   return originalMain;
 }
